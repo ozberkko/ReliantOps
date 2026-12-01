@@ -26,6 +26,7 @@ class ServiceIsolationForestDetector:
         self.max_samples = max_samples
         self.seed = seed
         self.groups_: list[np.ndarray] = []
+        self.services_: list[str] = []
         self.models_: list[IsolationForest] = []
         self.median_: np.ndarray | None = None
         self.score_mean_: np.ndarray | None = None
@@ -44,7 +45,7 @@ class ServiceIsolationForestDetector:
         median[usable.usable_] = np.nanmedian(X_ref[:, usable.usable_], axis=0)
         filled = np.where(np.isnan(X_ref), median, X_ref)
 
-        groups, models, means, stds = [], [], [], []
+        services, groups, models, means, stds = [], [], [], [], []
         for service in sorted(by_service):
             cols = np.array(by_service[service])
             model = IsolationForest(
@@ -53,22 +54,34 @@ class ServiceIsolationForestDetector:
                 random_state=self.seed,
             ).fit(filled[:, cols])
             ref_scores = -model.score_samples(filled[:, cols])
+            services.append(service)
             groups.append(cols)
             models.append(model)
             means.append(ref_scores.mean())
             stds.append(max(ref_scores.std(), 1e-12))
 
+        self.services_ = services
         self.groups_, self.models_, self.median_ = groups, models, median
         self.score_mean_, self.score_std_ = np.array(means), np.array(stds)
 
-    def score(self, X: np.ndarray) -> np.ndarray:
+    def _service_scores(self, X: np.ndarray) -> np.ndarray:
+        """(S, T) standardized score of each service model."""
         if not self.models_:
             raise RuntimeError("call fit() before score()")
         filled = np.where(np.isnan(X), self.median_, X)
-        per_service = [
-            (-model.score_samples(filled[:, cols]) - mean) / std
-            for model, cols, mean, std in zip(
-                self.models_, self.groups_, self.score_mean_, self.score_std_
-            )
-        ]
-        return np.max(per_service, axis=0)
+        return np.array(
+            [
+                (-model.score_samples(filled[:, cols]) - mean) / std
+                for model, cols, mean, std in zip(
+                    self.models_, self.groups_, self.score_mean_, self.score_std_
+                )
+            ]
+        )
+
+    def score(self, X: np.ndarray) -> np.ndarray:
+        return self._service_scores(X).max(axis=0)
+
+    def attribute(self, X: np.ndarray) -> list[str]:
+        """Name of the service whose model produced each step score."""
+        names = np.array(self.services_)
+        return names[self._service_scores(X).argmax(axis=0)].tolist()

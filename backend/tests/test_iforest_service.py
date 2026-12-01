@@ -42,3 +42,12 @@ def test_nan_row_is_finite_and_unfitted_raises() -> None:
         detector.score(reference())
     detector.fit(reference())
     assert np.isfinite(detector.score(np.full((2, 9), np.nan))).all()
+
+def test_attribution_names_the_shifted_service() -> None:
+    detector = ServiceIsolationForestDetector(COLUMNS)
+    X = reference()
+    detector.fit(X)
+    assert detector.services_ == ["svc0", "svc1", "svc2"]
+    shifted = X[:50].copy()
+    shifted[:, 4] += 8.0  # column svc1_m1
+    assert detector.attribute(shifted).count("svc1") > 25
