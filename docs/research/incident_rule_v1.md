@@ -33,3 +33,11 @@ or MTTD, which stay defined by `alert_rule_v1.md`.
   view can always be checked against the raw alerts.
 - Identifying the root cause is not the task of the incident engine; it
   only groups and summarizes alerts (root-cause ranking is Week 10).
+- Service-level attribution is stored as `metric_name = "service-level"`
+  (the schema requires a non-empty metric name), so the deduplication key
+  of Isolation Forest v2 alerts is (service, "service-level").
+- For evaluation, the pre-injection and post-injection windows of a case
+  are grouped separately, because the injection time is the evaluation
+  boundary; otherwise an incident could span the injection and the
+  invariant above would be meaningless. The grouping function itself does
+  not know the injection time.
