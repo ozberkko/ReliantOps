@@ -19,8 +19,11 @@ _NAMESPACE = uuid5(NAMESPACE_URL, "reliantops:alert")
 def split_attribution(name: str) -> tuple[str, str]:
     """'ts-auth-service_cpu' -> ('ts-auth-service', 'cpu').
 
+    Assumes service names contain no '_' (true for all 337 RE2-TT columns).
     A name without '_' is a service-level attribution (Isolation Forest v2).
     """
+    if name.count("_") > 1:
+        raise ValueError(f"ambiguous attribution name: {name!r}")
     service, _, metric = name.partition("_")
     return service, metric or SERVICE_LEVEL
 

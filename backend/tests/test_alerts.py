@@ -23,6 +23,8 @@ def test_split_attribution() -> None:
         "latency-50",
     )
     assert split_attribution("ts-auth-service") == ("ts-auth-service", SERVICE_LEVEL)
+    with pytest.raises(ValueError):
+        split_attribution("ts_auth_service_cpu")
 
 
 def test_only_scores_at_or_above_tau_become_alerts() -> None:
