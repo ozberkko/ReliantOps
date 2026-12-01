@@ -41,3 +41,6 @@ or MTTD, which stay defined by `alert_rule_v1.md`.
   boundary; otherwise an incident could span the injection and the
   invariant above would be meaningless. The grouping function itself does
   not know the injection time.
+- Attribution names are split at the first "_" and must contain at most one
+  (true for all 337 RE2-TT columns, checked on 2026-12-01); a name with more
+  than one "_" raises an error instead of being split silently.
