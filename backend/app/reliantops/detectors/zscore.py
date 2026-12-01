@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 
 
 class ZScoreDetector:
     name = "zscore"
 
-    def __init__(self) -> None:
+    def __init__(self, columns: Sequence[str] | None = None) -> None:
+        self.columns = list(columns) if columns is not None else None
         self.mean_: np.ndarray | None = None
         self.std_: np.ndarray | None = None
         self.usable_: np.ndarray | None = None
@@ -26,9 +29,20 @@ class ZScoreDetector:
             raise ValueError("no usable columns in reference data")
         self.mean_, self.std_, self.usable_ = mean, std, usable
 
-    def score(self, X: np.ndarray) -> np.ndarray:
+    def _deviation(self, X: np.ndarray) -> np.ndarray:
+        """(T, U) deviation per usable column; NaN counts as no evidence."""
         if self.usable_ is None:
             raise RuntimeError("call fit() before score()")
         cols = self.usable_
         z = np.abs(X[:, cols] - self.mean_[cols]) / self.std_[cols]
-        return np.nan_to_num(z, nan=0.0).max(axis=1)
+        return np.nan_to_num(z, nan=0.0)
+
+    def score(self, X: np.ndarray) -> np.ndarray:
+        return self._deviation(X).max(axis=1)
+
+    def attribute(self, X: np.ndarray) -> list[str]:
+        """Name of the column that produced each step score."""
+        if self.columns is None:
+            raise ValueError("column names are required for attribution")
+        names = np.array(self.columns)[self.usable_]
+        return names[self._deviation(X).argmax(axis=1)].tolist()

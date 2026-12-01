@@ -58,3 +58,25 @@ def test_ewma_skips_nan_and_validates_lambda() -> None:
     assert np.allclose(scores, scores[0])
     with pytest.raises(ValueError):
         EWMADetector(lam=0.0)
+
+def test_attribution_names_the_shifted_column() -> None:
+    names = ["a_cpu", "a_mem", "b_cpu"]
+    for detector in (ZScoreDetector(names), EWMADetector(columns=names)):
+        detector.fit(reference())
+        X = np.zeros((30, 3))
+        X[:, 1] = 10.0
+        assert detector.attribute(X)[-1] == "a_mem"
+
+
+def test_attribution_needs_column_names() -> None:
+    detector = ZScoreDetector()
+    detector.fit(reference())
+    with pytest.raises(ValueError):
+        detector.attribute(np.zeros((2, 3)))
+
+
+def test_score_equals_largest_deviation() -> None:
+    detector = ZScoreDetector(["a", "b", "c"])
+    detector.fit(reference())
+    X = np.array([[0.0, 3.0, -1.0], [5.0, 0.0, 0.0]])
+    assert np.array_equal(detector.score(X), detector._deviation(X).max(axis=1))
