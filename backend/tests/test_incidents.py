@@ -2,7 +2,7 @@
 
 import numpy as np
 from reliantops.alerts import extract_alerts
-from reliantops.incidents import group_alerts
+from reliantops.incidents import group_alerts, service_evidence
 
 CASE = "re2tt_ts-auth-service_cpu_1"
 T0 = 1000
@@ -51,3 +51,24 @@ def test_input_order_does_not_matter_and_empty_is_empty() -> None:
     alerts = make([0, 5, 200, 205], ["a_cpu", "b_cpu", "a_cpu", "b_cpu"])
     assert group_alerts(alerts) == group_alerts(list(reversed(alerts)))
     assert group_alerts([]) == []
+
+def test_service_evidence_is_ordered_by_onset_and_aggregated() -> None:
+    alerts = make(
+        [0, 5, 10, 12],
+        ["b_cpu", "a_cpu", "a_mem", "b_mem"],
+        [2.0, 4.0, 9.0, 3.0],
+    )
+    (incident,) = group_alerts(alerts)
+    first, second = service_evidence(incident)
+    assert (first.service, first.count, first.max_score) == ("b", 2, 3.0)
+    assert first.metrics == ("cpu", "mem")
+    assert (second.service, second.count, second.max_score) == ("a", 2, 9.0)
+    assert (second.first_time - first.first_time).total_seconds() == 5
+    assert (second.last_time - second.first_time).total_seconds() == 5
+
+
+def test_service_evidence_counts_match_incident_alerts() -> None:
+    alerts = make([0, 1, 2, 3], ["a_cpu", "b_mem", "a_mem", "a_cpu"])
+    (incident,) = group_alerts(alerts)
+    evidence = service_evidence(incident)
+    assert sum(ev.count for ev in evidence) == len(incident.alert_ids)

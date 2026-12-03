@@ -80,3 +80,35 @@ def group_alerts(
     if current:
         incidents.append(_build(current))
     return incidents
+
+@dataclass(frozen=True)
+class ServiceEvidence:
+    service: str
+    first_time: datetime
+    last_time: datetime
+    count: int
+    max_score: float
+    metrics: tuple[str, ...]
+
+
+def service_evidence(incident: Incident) -> list[ServiceEvidence]:
+    """Per-service view of an incident, ordered by first alert time.
+
+    Onset order is not causality; this is evidence for RCA, not a verdict.
+    """
+    by_service: dict[str, list[IncidentEntry]] = {}
+    for entry in incident.entries:
+        by_service.setdefault(entry.service, []).append(entry)
+
+    result = [
+        ServiceEvidence(
+            service,
+            min(e.first_time for e in entries),
+            max(e.last_time for e in entries),
+            sum(e.count for e in entries),
+            max(e.max_score for e in entries),
+            tuple(sorted({e.metric_name for e in entries})),
+        )
+        for service, entries in by_service.items()
+    ]
+    return sorted(result, key=lambda ev: (ev.first_time, ev.service))
