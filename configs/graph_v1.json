@@ -1,0 +1,368 @@
+{
+  "rule": "docs/research/graph_rule_v1.md",
+  "split": "configs/re2tt_split_v1.json",
+  "built_from": "pre-injection windows of the calibration cases",
+  "min_support": 0.5,
+  "n_cases": 36,
+  "nodes": [
+    "ts-admin-basic-info-service",
+    "ts-admin-travel-service",
+    "ts-assurance-service",
+    "ts-auth-service",
+    "ts-basic-service",
+    "ts-config-service",
+    "ts-consign-price-service",
+    "ts-consign-service",
+    "ts-contacts-service",
+    "ts-food-map-service",
+    "ts-food-service",
+    "ts-inside-payment-service",
+    "ts-order-other-service",
+    "ts-order-service",
+    "ts-payment-service",
+    "ts-preserve-other-service",
+    "ts-preserve-service",
+    "ts-price-service",
+    "ts-route-service",
+    "ts-seat-service",
+    "ts-security-service",
+    "ts-station-service",
+    "ts-ticketinfo-service",
+    "ts-train-service",
+    "ts-travel-service",
+    "ts-travel2-service",
+    "ts-user-service"
+  ],
+  "edges": [
+    {
+      "caller": "ts-admin-basic-info-service",
+      "callee": "ts-config-service",
+      "calls": 4033,
+      "cases": 36
+    },
+    {
+      "caller": "ts-admin-basic-info-service",
+      "callee": "ts-price-service",
+      "calls": 4044,
+      "cases": 36
+    },
+    {
+      "caller": "ts-admin-travel-service",
+      "callee": "ts-travel-service",
+      "calls": 4033,
+      "cases": 36
+    },
+    {
+      "caller": "ts-admin-travel-service",
+      "callee": "ts-travel2-service",
+      "calls": 4019,
+      "cases": 36
+    },
+    {
+      "caller": "ts-basic-service",
+      "callee": "ts-price-service",
+      "calls": 49283,
+      "cases": 32
+    },
+    {
+      "caller": "ts-basic-service",
+      "callee": "ts-route-service",
+      "calls": 49202,
+      "cases": 32
+    },
+    {
+      "caller": "ts-basic-service",
+      "callee": "ts-station-service",
+      "calls": 514872,
+      "cases": 36
+    },
+    {
+      "caller": "ts-basic-service",
+      "callee": "ts-train-service",
+      "calls": 49279,
+      "cases": 32
+    },
+    {
+      "caller": "ts-consign-service",
+      "callee": "ts-consign-price-service",
+      "calls": 2752,
+      "cases": 36
+    },
+    {
+      "caller": "ts-food-service",
+      "callee": "ts-food-map-service",
+      "calls": 17652,
+      "cases": 36
+    },
+    {
+      "caller": "ts-food-service",
+      "callee": "ts-station-service",
+      "calls": 17632,
+      "cases": 36
+    },
+    {
+      "caller": "ts-food-service",
+      "callee": "ts-travel-service",
+      "calls": 8853,
+      "cases": 36
+    },
+    {
+      "caller": "ts-inside-payment-service",
+      "callee": "ts-order-other-service",
+      "calls": 1579,
+      "cases": 36
+    },
+    {
+      "caller": "ts-inside-payment-service",
+      "callee": "ts-order-service",
+      "calls": 2392,
+      "cases": 36
+    },
+    {
+      "caller": "ts-inside-payment-service",
+      "callee": "ts-payment-service",
+      "calls": 1185,
+      "cases": 32
+    },
+    {
+      "caller": "ts-order-other-service",
+      "callee": "ts-station-service",
+      "calls": 2183,
+      "cases": 36
+    },
+    {
+      "caller": "ts-order-service",
+      "callee": "ts-station-service",
+      "calls": 3345,
+      "cases": 36
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-assurance-service",
+      "calls": 468,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-contacts-service",
+      "calls": 976,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-food-service",
+      "calls": 496,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-order-other-service",
+      "calls": 971,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-seat-service",
+      "calls": 982,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-security-service",
+      "calls": 978,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-station-service",
+      "calls": 1954,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-ticketinfo-service",
+      "calls": 983,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-travel2-service",
+      "calls": 979,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-other-service",
+      "callee": "ts-user-service",
+      "calls": 981,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-assurance-service",
+      "calls": 710,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-contacts-service",
+      "calls": 1410,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-food-service",
+      "calls": 735,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-order-service",
+      "calls": 1417,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-seat-service",
+      "calls": 1414,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-security-service",
+      "calls": 1414,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-station-service",
+      "calls": 2842,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-ticketinfo-service",
+      "calls": 1411,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-travel-service",
+      "calls": 1411,
+      "cases": 32
+    },
+    {
+      "caller": "ts-preserve-service",
+      "callee": "ts-user-service",
+      "calls": 1423,
+      "cases": 32
+    },
+    {
+      "caller": "ts-seat-service",
+      "callee": "ts-config-service",
+      "calls": 93712,
+      "cases": 32
+    },
+    {
+      "caller": "ts-seat-service",
+      "callee": "ts-order-other-service",
+      "calls": 58149,
+      "cases": 32
+    },
+    {
+      "caller": "ts-seat-service",
+      "callee": "ts-order-service",
+      "calls": 38038,
+      "cases": 32
+    },
+    {
+      "caller": "ts-seat-service",
+      "callee": "ts-travel-service",
+      "calls": 76095,
+      "cases": 32
+    },
+    {
+      "caller": "ts-seat-service",
+      "callee": "ts-travel2-service",
+      "calls": 116229,
+      "cases": 32
+    },
+    {
+      "caller": "ts-security-service",
+      "callee": "ts-order-other-service",
+      "calls": 2388,
+      "cases": 32
+    },
+    {
+      "caller": "ts-security-service",
+      "callee": "ts-order-service",
+      "calls": 2391,
+      "cases": 32
+    },
+    {
+      "caller": "ts-ticketinfo-service",
+      "callee": "ts-basic-service",
+      "calls": 366970,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel-service",
+      "callee": "ts-order-service",
+      "calls": 18332,
+      "cases": 32
+    },
+    {
+      "caller": "ts-travel-service",
+      "callee": "ts-route-service",
+      "calls": 111990,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel-service",
+      "callee": "ts-seat-service",
+      "calls": 36640,
+      "cases": 32
+    },
+    {
+      "caller": "ts-travel-service",
+      "callee": "ts-ticketinfo-service",
+      "calls": 112826,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel-service",
+      "callee": "ts-train-service",
+      "calls": 76511,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel2-service",
+      "callee": "ts-order-other-service",
+      "calls": 28574,
+      "cases": 32
+    },
+    {
+      "caller": "ts-travel2-service",
+      "callee": "ts-route-service",
+      "calls": 224817,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel2-service",
+      "callee": "ts-seat-service",
+      "calls": 57111,
+      "cases": 32
+    },
+    {
+      "caller": "ts-travel2-service",
+      "callee": "ts-ticketinfo-service",
+      "calls": 251796,
+      "cases": 36
+    },
+    {
+      "caller": "ts-travel2-service",
+      "callee": "ts-train-service",
+      "calls": 106718,
+      "cases": 36
+    }
+  ]
+}
