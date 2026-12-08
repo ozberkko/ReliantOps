@@ -1,8 +1,20 @@
 """Tests for the service call graph."""
 
+from pathlib import Path
+
 import pyarrow as pa
 import pytest
-from reliantops.graph import CaseEdges, EdgeStats, build_graph, case_edges
+from reliantops.graph import (
+    CaseEdges,
+    EdgeStats,
+    ServiceGraph,
+    build_graph,
+    callees,
+    callers,
+    case_edges,
+    hop_distance,
+    load_graph,
+)
 
 T0 = 10_000  # pre window: [9280, 10000)
 
@@ -95,3 +107,46 @@ def test_support_boundary_and_empty_input() -> None:
     assert build_graph(one_of_four).edges == {}
     with pytest.raises(ValueError):
         build_graph([])
+
+def small() -> ServiceGraph:
+    edges = {
+        ("a", "b"): EdgeStats(1, 1),
+        ("b", "c"): EdgeStats(1, 1),
+        ("d", "c"): EdgeStats(1, 1),
+    }
+    return ServiceGraph(("a", "b", "c", "d", "e"), edges, 1)
+
+
+def test_neighbours() -> None:
+    graph = small()
+    assert callees(graph, "b") == ("c",)
+    assert callers(graph, "c") == ("b", "d")
+    assert callees(graph, "e") == ()
+
+
+def test_hop_distance_directed_and_undirected() -> None:
+    graph = small()
+    assert hop_distance(graph, "a", "a") == 0
+    assert hop_distance(graph, "a", "c") == 2
+    assert hop_distance(graph, "a", "d") == 3
+    assert hop_distance(graph, "a", "d", directed=True) is None
+    assert hop_distance(graph, "c", "a") == 2
+    assert hop_distance(graph, "c", "a", directed=True) is None
+    assert hop_distance(graph, "a", "e") is None
+
+
+def test_unknown_service_raises() -> None:
+    with pytest.raises(ValueError):
+        hop_distance(small(), "a", "ts-news-service")
+    with pytest.raises(ValueError):
+        callers(small(), "missing")
+
+
+def test_frozen_graph_file_is_consistent() -> None:
+    path = Path(__file__).resolve().parents[2] / "configs" / "graph_v1.json"
+    graph = load_graph(path)
+    assert len(graph.nodes) == 27
+    assert len(graph.edges) == 55
+    assert graph.n_cases == 36
+    nodes = set(graph.nodes)
+    assert all(a in nodes and b in nodes for a, b in graph.edges)

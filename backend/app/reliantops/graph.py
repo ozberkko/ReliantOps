@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from collections import Counter
+import json
+from collections import Counter, deque
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -93,3 +95,61 @@ def build_graph(
     }
     nodes = tuple(sorted(set().union(*(case.services for case in cases))))
     return ServiceGraph(nodes, edges, len(cases))
+
+def load_graph(path: str | Path) -> ServiceGraph:
+    """Read a graph written by scripts/build_graph.py."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    edges = {
+        (e["caller"], e["callee"]): EdgeStats(e["calls"], e["cases"])
+        for e in data["edges"]
+    }
+    return ServiceGraph(tuple(data["nodes"]), edges, data["n_cases"])
+
+
+def _require(graph: ServiceGraph, service: str) -> None:
+    # Services outside the graph (databases, services without traces) must be
+    # handled by the caller; failing loudly avoids confusing "not in the
+    # graph" with "unreachable".
+    if service not in graph.nodes:
+        raise ValueError(f"service not in graph: {service!r}")
+
+
+def callees(graph: ServiceGraph, service: str) -> tuple[str, ...]:
+    _require(graph, service)
+    return tuple(sorted(b for a, b in graph.edges if a == service))
+
+
+def callers(graph: ServiceGraph, service: str) -> tuple[str, ...]:
+    _require(graph, service)
+    return tuple(sorted(a for a, b in graph.edges if b == service))
+
+
+def hop_distance(
+    graph: ServiceGraph, source: str, target: str, directed: bool = False
+) -> int | None:
+    """Fewest edges from source to target; None if there is no path.
+
+    directed=True follows caller -> callee edges only; otherwise edges are
+    followed in both directions.
+    """
+    _require(graph, source)
+    _require(graph, target)
+    if source == target:
+        return 0
+    neighbours: dict[str, set[str]] = {}
+    for caller, callee in graph.edges:
+        neighbours.setdefault(caller, set()).add(callee)
+        if not directed:
+            neighbours.setdefault(callee, set()).add(caller)
+
+    seen = {source}
+    queue = deque([(source, 0)])
+    while queue:
+        node, distance = queue.popleft()
+        for following in sorted(neighbours.get(node, ())):
+            if following == target:
+                return distance + 1
+            if following not in seen:
+                seen.add(following)
+                queue.append((following, distance + 1))
+    return None
