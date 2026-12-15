@@ -33,3 +33,9 @@ Written before any ranking was computed. Graph component: Week 11.
   Week 14.
 - Limits: a service with more columns has more chances for a high maximum;
   not corrected. The evidence is deviation, not causality.
+
+- Amendment, written before any temporal or fused result was computed: in
+  fusion, tied services share one rank (1 + number of services with a
+  strictly better score), so that the many services without an onset do not
+  receive arbitrary alphabetical ranks. Final rankings still break ties
+  alphabetically.
