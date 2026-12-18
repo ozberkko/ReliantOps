@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReliantOps: incident and RCA view (v0)</title>
+<style>
+  :root { --bg:#fff; --fg:#1b1f24; --muted:#5b6570; --line:#d8dde3; --card:#f6f8fa; --truth:#d62728; --bar:#4c78a8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1318; --fg:#e6e9ed; --muted:#9aa5b1; --line:#2b333c; --card:#171c22; --bar:#6c9bd1; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:24px 0 8px; }
+  .note, .muted { color:var(--muted); font-size:13px; }
+  select { font:inherit; padding:6px 8px; max-width:100%; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); }
+  tr.truth td { font-weight:600; color:var(--truth); }
+  .bar { height:10px; background:var(--bar); border-radius:3px; min-width:2px; }
+  details { border:1px solid var(--line); border-radius:8px; margin:6px 0; padding:6px 10px; background:var(--card); }
+  summary { cursor:pointer; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; margin-top:6px; }
+  .swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; }
+  svg text { fill:var(--muted); font-size:11px; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ReliantOps: incident and RCA view (v0)</h1>
+  <p class="note">Development view of the validation split. A service score is the maximum absolute z-score of its metrics in the 12 minutes after injection. The ranking is evidence, not proof of causality. The injected fault service is shown for evaluation. Times are seconds relative to injection (0 = injection).</p>
+
+  <p><label for="case">Case </label><select id="case"></select> <span class="muted" id="overall"></span></p>
+
+  <section class="card" id="summary"></section>
+  <h2>RCA ranking (B2, telemetry only)</h2>
+  <div class="scroll"><table id="ranking"></table></div>
+  <h2>Service deviation after injection</h2>
+  <div class="scroll"><svg id="chart" role="img" aria-label="Deviation per service over time"></svg></div>
+  <div class="legend" id="legend"></div>
+  <h2>Incidents</h2>
+  <div id="incidents"></div>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const COLORS = ["#4c78a8", "#f58518", "#54a24b", "#b279a2", "#9d755d", "#7f7f7f"];
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+}
+
+function svg(tag, props = {}, text) {
+  const node = document.createElementNS(NS, tag);
+  for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function clear(node) { node.replaceChildren(); return node; }
+
+async function getJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(path + ": " + response.status);
+  return response.json();
+}
+
+function renderSummary(view) {
+  clear(document.getElementById("summary")).append(
+    el("div", {}, el("strong", {}, view.case)),
+    el("div", {}, "Injected fault service (ground truth): ", el("strong", {}, view.ground_truth), " · family: " + view.family),
+    el("div", {}, "Rank of the injected service in the ranking: ", el("strong", {}, String(view.truth_rank))),
+    el("div", { class: "muted" }, "Alert threshold (frozen z-score tau): " + view.tau + " · injection time (unix s): " + view.inject_time),
+  );
+}
+
+function renderRanking(view) {
+  const table = clear(document.getElementById("ranking"));
+  const top = Math.max(...view.ranking.map((r) => Math.log1p(r.score)), 1);
+  table.append(el("tr", {}, ...["#", "Service", "Score", ""].map((h) => el("th", {}, h))));
+  for (const row of view.ranking) {
+    const width = (100 * Math.log1p(row.score) / top).toFixed(1);
+    table.append(el("tr", row.is_truth ? { class: "truth" } : {},
+      el("td", {}, String(row.rank)),
+      el("td", {}, row.service),
+      el("td", {}, row.score.toFixed(2)),
+      el("td", { style: "width:40%" }, el("div", { class: "bar", style: "width:" + width + "%" }))));
+  }
+}
+
+function renderIncidents(view) {
+  const box = clear(document.getElementById("incidents"));
+  if (view.incidents.length === 0) {
+    box.append(el("p", { class: "muted" }, "No alert reached the threshold in this case."));
+    return;
+  }
+  for (const inc of view.incidents) {
+    const head = inc.window + " window · " + inc.start_s + " s to " + inc.end_s + " s · "
+      + inc.alerts + " alerts · " + inc.services.length + " services";
+    const table = el("table", {}, el("tr", {},
+      ...["Service", "Metric", "First s", "Last s", "Count", "Max score"].map((h) => el("th", {}, h))));
+    for (const e of inc.entries) {
+      table.append(el("tr", {},
+        el("td", {}, e.service), el("td", {}, e.metric),
+        el("td", {}, String(e.first_s)), el("td", {}, String(e.last_s)),
+        el("td", {}, String(e.count)), el("td", {}, e.max_score.toFixed(2))));
+    }
+    const details = el("details", {}, el("summary", {}, head), el("div", { class: "scroll" }, table));
+    if (inc.window === "post") details.setAttribute("open", "");
+    box.append(details);
+  }
+}
+
+function renderChart(view) {
+  const W = 760, H = 280, m = { l: 48, r: 12, t: 12, b: 32 };
+  const chart = clear(document.getElementById("chart"));
+  chart.setAttribute("viewBox", "0 0 " + W + " " + H);
+  chart.setAttribute("width", W);
+  chart.setAttribute("height", H);
+  const t = view.timeline;
+  const n = t.values[0].length;
+  const ys = (v) => Math.log1p(v);
+  const ymax = Math.max(ys(view.tau), ...t.values.flat().map(ys)) * 1.05;
+  const x = (i) => m.l + (i / (n - 1)) * (W - m.l - m.r);
+  const y = (v) => H - m.b - (ys(v) / ymax) * (H - m.t - m.b);
+
+  for (const tick of [1, 10, 100, 1000]) {
+    if (ys(tick) > ymax) continue;
+    chart.append(
+      svg("line", { x1: m.l, x2: W - m.r, y1: y(tick), y2: y(tick), style: "stroke:var(--line)" }),
+      svg("text", { x: m.l - 6, y: y(tick) + 4, "text-anchor": "end" }, String(tick)));
+  }
+  for (let s = 0; s <= (n - 1) * t.step_s; s += 120) {
+    chart.append(svg("text", { x: x(s / t.step_s), y: H - 10, "text-anchor": "middle" }, s + " s"));
+  }
+  chart.append(
+    svg("line", { x1: m.l, x2: W - m.r, y1: y(view.tau), y2: y(view.tau),
+      style: "stroke:var(--fg)", "stroke-dasharray": "4 3" }),
+    svg("text", { x: W - m.r, y: y(view.tau) - 4, "text-anchor": "end" }, "tau " + view.tau));
+
+  const legend = clear(document.getElementById("legend"));
+  let color = 0;
+  t.services.forEach((service, k) => {
+    const isTruth = service === view.ground_truth;
+    const stroke = isTruth ? "var(--truth)" : COLORS[color++ % COLORS.length];
+    const points = t.values[k].map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
+    chart.append(svg("polyline", { points,
+      style: "fill:none;stroke:" + stroke + ";stroke-width:" + (isTruth ? 2.5 : 1.5) }));
+    legend.append(el("span", {},
+      el("span", { class: "swatch", style: "background:" + stroke }),
+      service + (isTruth ? " (injected)" : "")));
+  });
+}
+
+async function show(name) {
+  const view = await getJson("data/" + name + ".json");
+  renderSummary(view);
+  renderRanking(view);
+  renderChart(view);
+  renderIncidents(view);
+}
+
+async function init() {
+  const index = await getJson("data/index.json");
+  const select = document.getElementById("case");
+  for (const c of index.cases) {
+    select.append(el("option", { value: c.case }, c.case + " (rank " + c.truth_rank + ")"));
+  }
+  const first = index.cases.filter((c) => c.truth_rank === 1).length;
+  document.getElementById("overall").textContent =
+    "B2 ranks the injected service first in " + first + " of " + index.cases.length + " validation cases";
+  select.addEventListener("change", () => show(select.value));
+  await show(select.value);
+}
+
+init().catch((error) => {
+  document.getElementById("summary").textContent = "Could not load data: " + error.message;
+});
+</script>
+</body>
+</html>
