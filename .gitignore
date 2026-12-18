@@ -21,3 +21,4 @@ Thumbs.db
 
 # Downloaded datasets
 data/
+!ui/data/

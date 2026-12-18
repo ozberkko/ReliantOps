@@ -1,0 +1,112 @@
+{
+ "cases": [
+  {
+   "case": "re2tt_ts-auth-service_disk_1",
+   "family": "disk",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-auth-service_disk_2",
+   "family": "disk",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-auth-service_disk_3",
+   "family": "disk",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-auth-service_mem_1",
+   "family": "mem",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-auth-service_mem_2",
+   "family": "mem",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-auth-service_mem_3",
+   "family": "mem",
+   "ground_truth": "ts-auth-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-train-service_socket_1",
+   "family": "socket",
+   "ground_truth": "ts-train-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-train-service_socket_2",
+   "family": "socket",
+   "ground_truth": "ts-train-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-train-service_socket_3",
+   "family": "socket",
+   "ground_truth": "ts-train-service",
+   "truth_rank": 2
+  },
+  {
+   "case": "re2tt_ts-travel-service_cpu_1",
+   "family": "cpu",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_cpu_2",
+   "family": "cpu",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_cpu_3",
+   "family": "cpu",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_delay_1",
+   "family": "delay",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_delay_2",
+   "family": "delay",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_delay_3",
+   "family": "delay",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 1
+  },
+  {
+   "case": "re2tt_ts-travel-service_loss_1",
+   "family": "loss",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 13
+  },
+  {
+   "case": "re2tt_ts-travel-service_loss_2",
+   "family": "loss",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 4
+  },
+  {
+   "case": "re2tt_ts-travel-service_loss_3",
+   "family": "loss",
+   "ground_truth": "ts-travel-service",
+   "truth_rank": 3
+  }
+ ]
+}
