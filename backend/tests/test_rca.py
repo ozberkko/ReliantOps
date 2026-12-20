@@ -3,16 +3,58 @@
 import numpy as np
 import pytest
 from reliantops.detectors.zscore import ZScoreDetector
+from reliantops.graph import EdgeStats, ServiceGraph
 from reliantops.rca import (
+    METHODS,
     candidate_services,
     competition_ranks,
     fuse_scores,
+    graph_scores,
     onset_scores,
     rank_candidates,
+    rank_methods,
+    seed_services,
     service_table,
 )
 
 COLUMNS = ["a_cpu", "a_mem", "b_cpu", "c_cpu"]
+
+CANDIDATES6 = ["a", "b", "c", "d", "e", "x"]
+
+
+def small_graph() -> ServiceGraph:
+    edges = {
+        ("a", "b"): EdgeStats(1, 1),
+        ("b", "c"): EdgeStats(1, 1),
+        ("c", "d"): EdgeStats(1, 1),
+    }
+    return ServiceGraph(("a", "b", "c", "d", "e"), edges, 1)
+
+
+def test_seed_services_take_the_top_scores() -> None:
+    scores = np.array([1.0, 5.0, 5.0, 2.0, 0.0, 3.0])
+    assert seed_services(scores, CANDIDATES6, size=3) == ["b", "c", "x"]
+
+
+def test_graph_scores_use_inverse_hop_distance() -> None:
+    g = graph_scores(small_graph(), CANDIDATES6, ["a", "c"])
+    assert g[0] == pytest.approx(0.5)  # a: c at 2 hops
+    assert g[1] == pytest.approx(2.0)  # b: a and c at 1 hop
+    assert g[2] == pytest.approx(0.5)  # c: a at 2 hops
+    assert g[3] == pytest.approx(1 / 3 + 1.0)  # d: a at 3, c at 1
+    assert g[4] == 0.0  # e: isolated
+    assert g[5] == 0.0  # x: not in the graph
+
+
+def test_rank_methods_returns_all_methods_as_permutations() -> None:
+    table = np.zeros((3, 6))
+    table[1] = [1.0, 5.0, 3.0, 2.0, 4.0, 9.0]
+    rankings = rank_methods(table, CANDIDATES6, 4.0, small_graph(), seed_size=2)
+    assert tuple(rankings) == METHODS
+    for ranking in rankings.values():
+        assert sorted(ranking) == CANDIDATES6
+    assert rankings["B2"] == ["x", "b", "e", "c", "d", "a"]
+    assert rankings["A0"] == ["b", "e", "c", "d", "a", "x"]
 
 
 def fitted() -> ZScoreDetector:
@@ -80,3 +122,4 @@ def test_fusion_follows_the_reciprocal_rank_formula() -> None:
 def test_services_without_onset_share_one_rank() -> None:
     scores = onset_scores(np.zeros((3, 4)), 17.0)
     assert competition_ranks(scores).tolist() == [1, 1, 1, 1]
+
