@@ -1,0 +1,28 @@
+{
+  "rules": [
+    "docs/research/rca_rule_v1.md",
+    "docs/research/rca_rule_v1_graph.md"
+  ],
+  "status": "frozen after validation; B3 as defined (negative result on validation)",
+  "candidates": 68,
+  "window_seconds": 720,
+  "evidence": {
+    "detector": "zscore",
+    "reference": "pooled pre-injection windows of the calibration cases",
+    "threshold_file": "configs/baseline_tau_v1.json"
+  },
+  "fusion": {
+    "method": "reciprocal rank fusion",
+    "k": 60,
+    "ties": "tied services share the best rank"
+  },
+  "graph": {
+    "file": "configs/graph_v1.json",
+    "direction": "both",
+    "seed_size": 5
+  },
+  "methods": ["B2", "A0", "A1", "A2", "B3"],
+  "tie_break": "alphabetical service name",
+  "evaluated_cases": "validation split",
+  "test_split": "closed until Week 14"
+}
