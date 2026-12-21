@@ -1,0 +1,174 @@
+{
+ "rule": "docs/research/atypical_case_rule_v1.md",
+ "criteria": {
+  "min_trace_services": 27,
+  "min_parent_resolved": 0.99,
+  "min_spans_per_window": 100000,
+  "window_edge_seconds": 700
+ },
+ "excluded": [],
+ "by_split": {
+  "calibration": {
+   "cases": 36,
+   "flagged": 6
+  },
+  "validation": {
+   "cases": 18,
+   "flagged": 2
+  },
+  "test": {
+   "cases": 36,
+   "flagged": 13
+  }
+ },
+ "flags": {
+  "re2tt_ts-auth-service_cpu_1": [
+   "no_logs"
+  ],
+  "re2tt_ts-auth-service_cpu_2": [],
+  "re2tt_ts-auth-service_cpu_3": [],
+  "re2tt_ts-auth-service_delay_1": [
+   "partial_parent_links"
+  ],
+  "re2tt_ts-auth-service_delay_2": [],
+  "re2tt_ts-auth-service_delay_3": [],
+  "re2tt_ts-auth-service_disk_1": [],
+  "re2tt_ts-auth-service_disk_2": [],
+  "re2tt_ts-auth-service_disk_3": [],
+  "re2tt_ts-auth-service_loss_1": [],
+  "re2tt_ts-auth-service_loss_2": [],
+  "re2tt_ts-auth-service_loss_3": [
+   "partial_parent_links"
+  ],
+  "re2tt_ts-auth-service_mem_1": [],
+  "re2tt_ts-auth-service_mem_2": [],
+  "re2tt_ts-auth-service_mem_3": [],
+  "re2tt_ts-auth-service_socket_1": [],
+  "re2tt_ts-auth-service_socket_2": [],
+  "re2tt_ts-auth-service_socket_3": [],
+  "re2tt_ts-order-service_cpu_1": [],
+  "re2tt_ts-order-service_cpu_2": [],
+  "re2tt_ts-order-service_cpu_3": [
+   "trace_window_truncated"
+  ],
+  "re2tt_ts-order-service_delay_1": [
+   "partial_parent_links",
+   "trace_window_truncated",
+   "log_window_truncated"
+  ],
+  "re2tt_ts-order-service_delay_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_delay_3": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_disk_1": [],
+  "re2tt_ts-order-service_disk_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_disk_3": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_loss_1": [],
+  "re2tt_ts-order-service_loss_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_loss_3": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_mem_1": [],
+  "re2tt_ts-order-service_mem_2": [],
+  "re2tt_ts-order-service_mem_3": [],
+  "re2tt_ts-order-service_socket_1": [],
+  "re2tt_ts-order-service_socket_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-order-service_socket_3": [],
+  "re2tt_ts-route-service_cpu_1": [],
+  "re2tt_ts-route-service_cpu_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-route-service_cpu_3": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-route-service_delay_1": [],
+  "re2tt_ts-route-service_delay_2": [],
+  "re2tt_ts-route-service_delay_3": [],
+  "re2tt_ts-route-service_disk_1": [],
+  "re2tt_ts-route-service_disk_2": [
+   "partial_parent_links"
+  ],
+  "re2tt_ts-route-service_disk_3": [],
+  "re2tt_ts-route-service_loss_1": [],
+  "re2tt_ts-route-service_loss_2": [
+   "partial_parent_links"
+  ],
+  "re2tt_ts-route-service_loss_3": [],
+  "re2tt_ts-route-service_mem_1": [],
+  "re2tt_ts-route-service_mem_2": [],
+  "re2tt_ts-route-service_mem_3": [],
+  "re2tt_ts-route-service_socket_1": [],
+  "re2tt_ts-route-service_socket_2": [],
+  "re2tt_ts-route-service_socket_3": [],
+  "re2tt_ts-train-service_cpu_1": [],
+  "re2tt_ts-train-service_cpu_2": [],
+  "re2tt_ts-train-service_cpu_3": [],
+  "re2tt_ts-train-service_delay_1": [],
+  "re2tt_ts-train-service_delay_2": [],
+  "re2tt_ts-train-service_delay_3": [],
+  "re2tt_ts-train-service_disk_1": [],
+  "re2tt_ts-train-service_disk_2": [],
+  "re2tt_ts-train-service_disk_3": [],
+  "re2tt_ts-train-service_loss_1": [],
+  "re2tt_ts-train-service_loss_2": [],
+  "re2tt_ts-train-service_loss_3": [],
+  "re2tt_ts-train-service_mem_1": [],
+  "re2tt_ts-train-service_mem_2": [],
+  "re2tt_ts-train-service_mem_3": [],
+  "re2tt_ts-train-service_socket_1": [
+   "partial_parent_links",
+   "low_trace_volume",
+   "log_window_truncated"
+  ],
+  "re2tt_ts-train-service_socket_2": [],
+  "re2tt_ts-train-service_socket_3": [],
+  "re2tt_ts-travel-service_cpu_1": [],
+  "re2tt_ts-travel-service_cpu_2": [],
+  "re2tt_ts-travel-service_cpu_3": [
+   "partial_parent_links"
+  ],
+  "re2tt_ts-travel-service_delay_1": [],
+  "re2tt_ts-travel-service_delay_2": [],
+  "re2tt_ts-travel-service_delay_3": [],
+  "re2tt_ts-travel-service_disk_1": [],
+  "re2tt_ts-travel-service_disk_2": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-travel-service_disk_3": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-travel-service_loss_1": [],
+  "re2tt_ts-travel-service_loss_2": [],
+  "re2tt_ts-travel-service_loss_3": [],
+  "re2tt_ts-travel-service_mem_1": [],
+  "re2tt_ts-travel-service_mem_2": [],
+  "re2tt_ts-travel-service_mem_3": [],
+  "re2tt_ts-travel-service_socket_1": [
+   "few_trace_services",
+   "low_trace_volume"
+  ],
+  "re2tt_ts-travel-service_socket_2": [],
+  "re2tt_ts-travel-service_socket_3": []
+ }
+}
