@@ -35,3 +35,7 @@ procedure and official data.
   data from Hugging Face) gives Top-1 0.59 and Avg@5 0.74, below the
   official result. It is a local experiment and is not called a
   reproduction. The cause (data version or script) is not yet determined.
+- Official `simple_metrics.csv` and our `metrics.parquet` were compared for
+  all 90 cases (`scripts/compare_official_metrics.py`): identical columns,
+  time axis and values. The difference to the day 21 local result is not
+  caused by the data.
